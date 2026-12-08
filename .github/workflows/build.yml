@@ -1,4 +1,4 @@
-name: Build OpenWrt 23.05.5 16MB DIR-615 E4 (Exact Layout)
+name: Build OpenWrt 23.05.5 16MB DIR-615 E4 (0x50000 Boot)
 on:
   workflow_dispatch:
 
@@ -24,13 +24,14 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Patch DIR-615 E4 for 16MB Flash (preserve MAC/LP/ART), enable USB and configure packages
+      - name: Patch DIR-615 E4 for 16MB Flash (0x50000 firmware start), enable USB and configure packages
         working-directory: openwrt
         run: |
-          sed -i 's/0x3b0000/0xf60000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
+          sed -i 's/0x40000/0x50000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
+          sed -i 's/0x3b0000/0xf90000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
           sed -i 's/0x3f0000/0xff0000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
-          sed -i 's/IMAGE_SIZE := 3776k/IMAGE_SIZE := 15744k/g' target/linux/ath79/image/tiny.mk
-          sed -i 's/FACTORY_IMAGE_SIZE := 3456k/FACTORY_IMAGE_SIZE := 15424k/g' target/linux/ath79/image/tiny.mk
+          sed -i 's/IMAGE_SIZE := 3776k/IMAGE_SIZE := 15936k/g' target/linux/ath79/image/tiny.mk
+          sed -i 's/FACTORY_IMAGE_SIZE := 3456k/FACTORY_IMAGE_SIZE := 15616k/g' target/linux/ath79/image/tiny.mk
           cat << 'EOF' >> target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
 
           &usb_phy {
@@ -65,6 +66,7 @@ jobs:
           CONFIG_PACKAGE_kmod-fs-ext4=y
           CONFIG_PACKAGE_kmod-fs-vfat=y
           CONFIG_PACKAGE_usbutils=y
+          CONFIG_PACKAGE_mc=y
           CONFIG_PACKAGE_nano=y
           CONFIG_PACKAGE_ip6tables=n
           CONFIG_PACKAGE_odhcp6c=n
@@ -91,7 +93,7 @@ jobs:
       - name: Upload firmware
         uses: actions/upload-artifact@v5
         with:
-          name: dir615-e4-16mb-EXACT-openwrt-23.05.5
+          name: dir615-e4-16mb-0x50000-openwrt-23.05.5
           path: openwrt/bin/targets/ath79/tiny/*sysupgrade.bin
 
       - name: Upload extra kmods (3G/4G modems, USB audio, OpenVPN TUN)
