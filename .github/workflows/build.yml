@@ -1,4 +1,4 @@
-name: Build OpenWrt 23.05.5 16MB DIR-615 E4 + USB + Adblock
+name: Build OpenWrt 23.05.5 16MB DIR-615 E4 (Exact Layout)
 on:
   workflow_dispatch:
 
@@ -24,13 +24,13 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Patch DIR-615 E4 for 16MB Flash, enable USB and configure packages
+      - name: Patch DIR-615 E4 for 16MB Flash (preserve MAC/LP/ART), enable USB and configure packages
         working-directory: openwrt
         run: |
-          sed -i 's/0x3b0000/0xfb0000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
+          sed -i 's/0x3b0000/0xf60000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
           sed -i 's/0x3f0000/0xff0000/g' target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
-          sed -i 's/IMAGE_SIZE := 3776k/IMAGE_SIZE := 16064k/g' target/linux/ath79/image/tiny.mk
-          sed -i 's/FACTORY_IMAGE_SIZE := 3456k/FACTORY_IMAGE_SIZE := 15744k/g' target/linux/ath79/image/tiny.mk
+          sed -i 's/IMAGE_SIZE := 3776k/IMAGE_SIZE := 15744k/g' target/linux/ath79/image/tiny.mk
+          sed -i 's/FACTORY_IMAGE_SIZE := 3456k/FACTORY_IMAGE_SIZE := 15424k/g' target/linux/ath79/image/tiny.mk
           cat << 'EOF' >> target/linux/ath79/dts/ar7240_dlink_dir-615-e4.dts
 
           &usb_phy {
@@ -91,7 +91,7 @@ jobs:
       - name: Upload firmware
         uses: actions/upload-artifact@v5
         with:
-          name: dir615-e4-16mb-FINAL-openwrt-23.05.5
+          name: dir615-e4-16mb-EXACT-openwrt-23.05.5
           path: openwrt/bin/targets/ath79/tiny/*sysupgrade.bin
 
       - name: Upload extra kmods (3G/4G modems, USB audio, OpenVPN TUN)
